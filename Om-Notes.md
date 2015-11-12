@@ -22,4 +22,44 @@ Parser Takes a read, mutate argument
 
 The function returned by parser is a function that takes an environment, and query expression.  It evaluates it using the read and mutate functions.
 
+Query Expressions and their Grammar (advanced)
+
+Read and Mutate functions should be defined by a multi function so they can dispatch certain keys.
+
+Read Fn (env, selector, params)
+selector is a vector
+
+Read Fn returns a map
+
+Should return a {:value :val}
+
+Write Fn (env, selector, params)
+Returns a map {:value {:keys [] :tempids {}} :action (fn [] (update state))}
+
+keys specifies what read operations should happen after mutation
+
+action is a thunk that updates the state
+
+## Changing Components to handle the parser logic
+### om.next/IQuery (query [this])
+A query expression that defines what the component needs from the state.
+
+Is defined as static because you don't necessarily need an instance of the component for it to run, can be static (as in on a class) function.
+
+# (om/transact! reconciler/component expression)
+
+## om/IQueryParams (params [this])
+Returns a map of data
+
+{:start 0 :end 10}
+
+Can be referred to in query
+
+(query [this]), i.e. ?start ?end
+
+Any values returned from query will show up in render's prop
+
+(om/set-params! class/component new-params)
+
+Will result in new query params on the components/classes
 
