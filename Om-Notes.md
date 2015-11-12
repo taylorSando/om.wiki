@@ -63,3 +63,10 @@ Any values returned from query will show up in render's prop
 
 Will result in new query params on the components/classes
 
+### Ident (ident [this params])
+
+```clojure
+(ident [this {:keys [eid]}] [:some/key eid])
+```
+
+
