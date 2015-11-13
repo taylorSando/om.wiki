@@ -68,5 +68,26 @@ Will result in new query params on the components/classes
 ```clojure
 (ident [this {:keys [eid]}] [:some/key eid])
 ```
+#### Parsing Logic
+Found in the doc string of the [Parser Implementation](https://github.com/omcljs/om/blob/master/src/main/om/next/impl/parser.cljc)
 
+When passing env, query-expression, there is an optional 3rd argument that is the remote keyword.  It will potentially return something the remote keyword in the map that is returned from the read function.
 
+What it returns is by default the query expression that was passed into the read function.
+
+```clojure
+(defmethod read :woz/noz
+  [{:keys [state]} k params]
+  (if-let [v (get @state k)]
+    {:value v :remote true} ;; local read AND remote read
+    {:remote true})) ;; no cached locally, must read remote
+
+(deftest test-value-and-remote
+  (let [st (atom {:woz/noz 1})]
+    ;; The value is returned normally
+    (is (= (p {:state st} [:woz/noz]) {:woz/noz 1}))
+    ;; The remote returns the selector
+    (is (= (p {:state st} [:woz/noz] :remote) [:woz/noz]))))
+```
+
+If you specify a dispatch key that does not have a remote attached to it, it will just return an empty vector.
