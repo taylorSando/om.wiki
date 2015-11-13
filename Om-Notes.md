@@ -106,3 +106,33 @@ read calls
 ;; The parameters, the second argument to the function call, {:x 5 :y 7}
 
 ```
+
+#### Parameterized Join
+
+```clojure
+(defmethod read :now/wow
+  [{:keys [state query]} k params]
+  {:value {:query query :params params}})
+
+(deftest test-parameterized-join
+  (let [st (atom {:foo/bar 1})]
+    (is (= (p {:state st} '[({:now/wow [:a :b]} {:slice [10 20]})])
+           '{:now/wow {:query [:a :b] :params {:slice [10 20]}}}))))
+```
+
+#### Mutation Actions only occur when a remote key is not specified
+
+```clojure
+(defmethod mutate 'mutate!
+  [{:keys [state]} k params]
+  {:value  {:keys []}
+   :action #(swap! state update-in [:count] inc)} )
+
+(deftest test-remote-does-not-mutate
+  (let [st (atom {:count 0})
+        _  (p {:state st} '[(mutate!)])
+        _  (p (:state st) '[(mutate!)] :remote)]
+    (is (= @st {:count 1}))))
+;; The first mutate! is what results in the atom being updated, because the action thunk is ran.
+;; The second mutate! does not result in the action being ran.
+```
