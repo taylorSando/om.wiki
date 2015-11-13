@@ -91,3 +91,18 @@ What it returns is by default the query expression that was passed into the read
 ```
 
 If you specify a dispatch key that does not have a remote attached to it, it will just return an empty vector.
+
+Should go through the difference between calls and props.
+read calls
+
+``` clojure
+'(:some.fn/key {:x 5 :y 7})
+;; The map is considered parameters to the function
+
+'({:some.fn/key [:selector-1 :selector-2]} {:x 5 :y 7})
+;; Here a map is in the function position.
+;; The key is the function to call, :some.fn/key
+;; The query is, [:selector-1 :selector-2]
+;; The parameters, the second argument to the function call, {:x 5 :y 7}
+
+```
