@@ -150,6 +150,7 @@ The remote function that handles sends.  The first argument is the arguments map
  ;; merge-callback -> (fn [server-data] (merge! server-data)), which gets merged back
  ;; merge! calls merge, and then migrate behind the scenes
  :merge (fn [reconciller state result]) ;; Returns a map with keys [:keys :next :tempids]
+ ;; keys are designed to be re-read by the renderer
  :migrate (fn [next root-query tempids id-key-fn])
  ;; The result of migrate is reset! back into the state
  ;; If there is no migrate, then next is reset back into the state
